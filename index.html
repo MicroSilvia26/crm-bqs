@@ -326,7 +326,7 @@ let FILTRO = { owner: 'all', q: '' }, ETAPA_SEL = null, DRAWER = null, LOG = { u
 const SECCIONES = [
   ['tablero', 'Tablero'], ['infografia', 'Infografía'], ['embudo', 'Embudo de ventas'], ['seguimiento', 'Seguimiento'],
   ['clientes', 'Clientes'], ['contactos', 'Contactos'], ['desarrollo', 'Desarrollo e innovación'],
-  ['usuarios', 'Usuarios'], ['trazabilidad', 'Trazabilidad'], ['informes', 'Informes y Excel'], ['ajustes', 'Ajustes']
+  ['usuarios', 'Usuarios'], ['trazabilidad', 'Trazabilidad'], ['trazainfo', 'Dashboard trazabilidad'], ['informes', 'Informes y Excel'], ['ajustes', 'Ajustes']
 ];
 const ENT = { clientes: 'Cliente', contactos: 'Contacto', oportunidades: 'Oportunidad', actividades: 'Actividad', ideas: 'Idea', usuarios: 'Usuario', configuracion: 'Configuración' };
 const CAMPO = { nombre: 'nombre', sector: 'sector', ciudad: 'ciudad', responsableId: 'responsable', clienteId: 'cliente', oportunidadId: 'oportunidad', notas: 'notas', cargo: 'cargo', email: 'correo', telefono: 'teléfono', servicio: 'servicio', valor: 'valor', etapa: 'etapa', cierre: 'cierre estimado', descripcion: 'descripción', fecha: 'fecha', titulo: 'título', area: 'área', problema: 'problema', impacto: 'impacto', esfuerzo: 'esfuerzo', estado: 'estado', hecha: 'hecha', tipo: 'tipo' };
@@ -656,6 +656,55 @@ function estadoRed() {
   const on = navigator.onLine;
   el.textContent = on ? '● En línea' : '● Sin conexión: datos guardados aquí';
   el.style.color = on ? 'var(--accent)' : '#F5C26B';
+}
+function conteo(lista, kf) {
+  const m = new Map();
+  for (const x of lista) { const k = kf(x) || '—'; m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].map(([t, v]) => ({ t, v })).sort((a, b) => b.v - a.v);
+}
+function vTrazaInfo() {
+  const aud = D.auditoria;
+  const hoyStr = today();
+  const diaDe = a => ymd(new Date(a.fecha));
+  const desde7 = addDays(hoyStr, -6);
+  const activos = new Set(aud.filter(a => diaDe(a) >= desde7).map(a => a.usuarioId).filter(Boolean)).size;
+  const elim = aud.filter(a => a.accion === 'eliminar').length;
+  const etapas = aud.filter(a => a.accion === 'cambiar etapa' || a.accion === 'cambiar estado').length;
+  const dias = Array.from({ length: 14 }, (_, i) => addDays(hoyStr, i - 13));
+  const porDia = dias.map(d => ({ t: d.slice(8), v: aud.filter(a => diaDe(a) === d).length }));
+  const maxD = Math.max(...porDia.map(x => x.v), 1);
+  const colDia = `<div class="cols-v">${porDia.map(x => `<div class="col-v"><span class="cv-val">${x.v || ''}</span><i style="height:${x.v / maxD * 100}%"></i><span class="cv-lbl">${x.t}</span></div>`).join('')}</div>`;
+  const porUsr = conteo(aud, a => a.usuarioNombre);
+  const porAcc = conteo(aud, a => a.accion);
+  const porMod = conteo(aud, a => ENT[a.entidad] || a.entidad);
+  const head = aud.length
+    ? `${aud.length} movimientos registrados; ${activos} de ${D.usuarios.length} usuarios actuaron en los últimos 7 días`
+    : 'Aún no hay movimientos registrados en la trazabilidad';
+  const conc = [
+    porUsr[0] ? `<b>${esc(porUsr[0].t)}</b> es quien más movimientos ha registrado (${porUsr[0].v}).` : 'Sin movimientos por usuario todavía.',
+    porMod[0] ? `El módulo más usado es <b>${esc(porMod[0].t)}</b> (${porMod[0].v} movimientos).` : 'Sin módulos con actividad todavía.',
+    elim ? `Hay <b>${elim}</b> eliminaciones registradas: revise su detalle en Trazabilidad.` : 'No hay eliminaciones registradas.'
+  ];
+  return `<div class="vhead"><div><h1>Dashboard de trazabilidad</h1><p>Actividad del CRM por usuario, módulo y día. Para imprimir o guardar como PDF use el botón.</p></div>
+      <button type="button" class="btn primary" data-act="imprimir">Imprimir / guardar PDF</button></div>
+    <section class="infog-a4">
+      <header class="ig-top"><span class="eyebrow">BQS S.A.S. · Trazabilidad del CRM · corte ${fmtDate(hoyStr)}</span><h1>${esc(head)}</h1></header>
+      <div class="ig-kpis">
+        <div><b>${aud.length}</b><span>Movimientos registrados</span></div>
+        <div><b>${activos} / ${D.usuarios.length}</b><span>Usuarios activos en 7 días</span></div>
+        <div><b>${elim}</b><span>Eliminaciones · ${etapas} cambios de etapa o estado</span></div>
+      </div>
+      <div class="ig-cols">
+        <section><h3>Movimientos por día · últimos 14 días</h3>${colDia}</section>
+        <section><h3>Movimientos por usuario</h3>${barras(porUsr, v => String(v))}</section>
+      </div>
+      <div class="ig-cols">
+        <section><h3>Por tipo de acción</h3>${barras(porAcc, v => String(v))}</section>
+        <section><h3>Por módulo</h3>${barras(porMod, v => String(v))}</section>
+      </div>
+      <div class="ig-take"><h3>Conclusiones</h3><ol>${conc.map(x => `<li>${x}</li>`).join('')}</ol></div>
+      <footer class="fuente">Fuente: trazabilidad del CRM BQS en este equipo. Las cifras cambian al compartir datos entre equipos.</footer>
+    </section>`;
 }
 function vEmbudo() {
   const abiertas = etapasAbiertas();
@@ -1010,7 +1059,7 @@ function renderTop() {
 }
 function render() {
   renderNav(); renderTop();
-  const vistas = { tablero: vTablero, infografia: vInfografia,embudo: vEmbudo, seguimiento: vSeguimiento, clientes: vClientes, contactos: vContactos, desarrollo: vDesarrollo, usuarios: vUsuarios, trazabilidad: vTrazabilidad, informes: vInformes, ajustes: vAjustes };
+  const vistas = { tablero: vTablero, infografia: vInfografia,embudo: vEmbudo, seguimiento: vSeguimiento, clientes: vClientes, contactos: vContactos, desarrollo: vDesarrollo, usuarios: vUsuarios, trazabilidad: vTrazabilidad, trazainfo: vTrazaInfo, informes: vInformes, ajustes: vAjustes };
   $('#view').innerHTML = (vistas[V] || vTablero)();
   renderDrawer();
 }
