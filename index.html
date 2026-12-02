@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a3440">
+<title>CRM BQS · Gerencia comercial y desarrollo</title>
+<style>
+:root{
+  --bg:#F2F7F6;--surface:#FFFFFF;--surface-2:#EEF6F4;--ink:#1E2B30;--ink-2:#5E6E73;--line:#D5E1DF;
+  --brand:#117F98;--on-brand:#FFFFFF;--brand-strong:#0C5E71;--deep:#0A3440;--accent:#45AE62;--on-deep:#E8F3F2;--on-deep-2:#9FC2C6;
+  --good:#23824A;--good-bg:#E3F4E8;--warn:#9A6408;--warn-bg:#FBF0D9;--bad:#B4372B;--bad-bg:#FBE6E3;
+  --shadow:0 1px 2px rgba(10,52,64,.08),0 6px 20px rgba(10,52,64,.08);
+  --f-display:"Archivo",Arial,Helvetica,sans-serif;--f-body:"Source Sans 3",Calibri,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:24px;font-weight:700} h2{font-size:16px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--brand-strong)}
+
+/* ---------- estructura ---------- */
+.app{display:grid;grid-template-columns:212px 1fr;height:100%}
+.side{background:var(--deep);color:var(--on-deep);display:flex;flex-direction:column;gap:18px;padding:18px 12px;overflow:auto}
+.mark{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.mark b{font:700 20px var(--f-display);letter-spacing:.01em}
+.mark span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:var(--on-deep-2);text-decoration:none;font-weight:600;cursor:pointer}
+.nav a:hover{color:var(--on-deep);background:rgba(255,255,255,.06)}
+.nav a[aria-current="page"]{background:rgba(255,255,255,.11);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .n{font-size:12px;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;line-height:18px}
+.side-foot{margin-top:auto;font-size:13px;color:var(--on-deep-2);padding:0 8px;display:flex;flex-direction:column;gap:8px}
+.side-foot b{color:var(--on-deep)}
+.main{display:flex;flex-direction:column;min-width:0;height:100%}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .grow{flex:1 1 200px;min-width:160px}
+.top select{width:auto;max-width:230px}
+.banner{padding:8px 20px;background:var(--warn-bg);color:var(--warn);font-size:14px;border-bottom:1px solid var(--line)}
+.view{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.vhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.vhead p,.note{color:var(--ink-2);margin:4px 0 0;max-width:70ch;font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-strong);font-weight:700}
+.empty{color:var(--ink-2);padding:10px 0;margin:0}
+.linklike{border:0;background:none;padding:0;color:var(--brand-strong);font-weight:700;cursor:pointer;text-align:left}
+.linklike:hover{text-decoration:underline}
+.side .linklike{color:var(--accent)}
+.sp{margin-right:auto}
+
+/* ---------- controles ---------- */
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],select,textarea{
+  width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:36px}
+input[type=color]{width:100%;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+textarea{min-height:76px;resize:vertical}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.primary:hover{background:var(--brand-strong);border-color:var(--brand-strong)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--brand-strong)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;min-width:250px;z-index:30;display:flex;flex-direction:column}
+.menu button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:var(--surface-2)}
+.menu small{display:block;color:var(--ink-2)}
+.filtros{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.filtros label{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--ink-2)}
+.filtros select{width:auto}
+
+/* ---------- tarjetas y paneles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--line)}
+.tile .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.tile .v{font:700 28px var(--f-display);line-height:1.15}
+.tile .s{font-size:13px;color:var(--ink-2)}
+.tile.bad{border-left-color:var(--bad)} .tile.warn{border-left-color:var(--warn)} .tile.good{border-left-color:var(--good)} .tile.brand{border-left-color:var(--brand)}
+.tiles-side{grid-template-columns:1fr}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel>header small{color:var(--ink-2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid-emb{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+@media (max-width:980px){.grid-emb{grid-template-columns:1fr}}
+
+/* tablero tipo infografía */
+.ig-head{display:flex;flex-direction:column;gap:6px}
+.ig-head h1{font-size:26px;max-width:46ch}
+.ig-head .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lectura ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.fuente{color:var(--ink-2);font-size:12px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bl{overflow-wrap:anywhere}
+.bt{position:relative;height:14px;background:var(--surface-2);border-radius:7px}
+.bt i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--brand);min-width:2px}
+.bv{font-weight:700;white-space:nowrap;text-align:right}
+.bv small{font-weight:400;color:var(--ink-2)}
+.cols-v{display:flex;align-items:flex-end;gap:8px;height:230px;padding-top:6px}
+.col-v{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.col-v i{display:block;width:100%;background:var(--brand);border-radius:6px 6px 0 0;min-height:2px}
+.cv-val{font-size:11px;color:var(--ink-2);white-space:nowrap;margin-bottom:2px}
+.cv-lbl{font-size:12px;color:var(--ink-2);margin-top:4px}
+
+/* embudo: pirámide invertida por colores */
+.pyr{display:flex;flex-direction:column;gap:6px}
+.prow{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}
+.plabel b{display:block}
+.plabel small{color:var(--ink-2)}
+.band{border:0;color:#fff;font-weight:700;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;cursor:pointer;transition:filter .15s}
+.band span{font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap}
+.band:hover{filter:brightness(1.1)}
+.band.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+@media (max-width:700px){.prow{grid-template-columns:1fr}}
+
+/* tablas */
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table.tbl{border-collapse:collapse;width:100%;min-width:640px}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl .num{text-align:right;white-space:nowrap}
+.tbl .sub{display:block;font-size:13px;color:var(--ink-2)}
+.tbl .sub-td{font-size:13px;color:var(--ink-2);max-width:360px}
+
+/* pastillas y chips */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.chip.co{background:color-mix(in srgb,var(--c,#117F98) 16%,var(--surface));color:var(--ink)}
+.chip.co::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#117F98)}
+.pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.mute{background:var(--surface-2);color:var(--ink-2)}
+
+/* listas de actividades */
+.alist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.arow{display:grid;grid-template-columns:96px 1fr auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow.late .adate{color:var(--bad);font-weight:700}
+.amain{display:flex;flex-direction:column;min-width:0}
+.adesc{font-weight:600}
+.ares{font-size:13px;color:var(--ink-2)}
+.adate{white-space:nowrap;font-size:13px}
+.who{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.abtns{display:flex;gap:4px;align-items:center}
+@media (max-width:700px){.arow{grid-template-columns:1fr auto}.arow .who{display:none}}
+
+/* kanban de ideas */
+.kan{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;align-items:stretch}
+.col{flex:0 0 260px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:300px}
+.col>header{padding:10px 12px;border-bottom:1px solid var(--line);border-top:4px solid var(--c,var(--brand));border-radius:12px 12px 0 0;display:flex;flex-direction:column;gap:2px}
+.col>header b{font:600 14px var(--f-display)}
+.col>header span{font-size:12px;color:var(--ink-2)}
+.cards{padding:8px;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.ocard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--brand));border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.ocard:hover{box-shadow:var(--shadow)}
+.ocard b{font-weight:700;line-height:1.25}
+.ocard .l2{font-size:13px;color:var(--ink-2)}
+.ocard .l3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.ocard .val{font-weight:700}
+
+/* drawer lateral */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:40;display:flex;flex-direction:column}
+.drawer>header{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.drawer>header h2{font-size:20px;margin-top:2px;overflow-wrap:anywhere}
+.drawer .body{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:18px;flex:1}
+.dfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0;font-size:14px}
+.dl dt{color:var(--ink-2)}
+.dl dd{margin:0;overflow-wrap:anywhere}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec>header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec>header h2{font-size:15px}
+.item{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item small{display:block;color:var(--ink-2)}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.timeline li{display:grid;grid-template-columns:118px 1fr;gap:10px;font-size:14px;border-left:2px solid var(--line);padding-left:10px}
+.tl-f{font-size:12px;color:var(--ink-2)}
+.tl-f+span small{color:var(--ink-2)}
+
+/* formularios y diálogos */
+.overlay{position:fixed;inset:0;background:rgba(6,24,32,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.dialog{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:min(680px,100%);display:flex;flex-direction:column}
+.dialog>header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:16px 20px}
+.fgrid .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fgrid .f.full{grid-column:1/-1}
+.fgrid label{font-size:13px;font-weight:700;color:var(--ink-2)}
+.fgrid footer{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding-top:6px}
+.fgrid footer .sp{margin-right:auto}
+.err{color:var(--bad);font-weight:600;grid-column:1/-1}
+@media (max-width:620px){.fgrid{grid-template-columns:1fr}}
+.fila-cfg{display:grid;grid-template-columns:1fr 84px 56px;gap:8px;align-items:center;margin-bottom:8px}
+.fila-cfg .note{margin:0;text-align:center;font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:60;max-width:min(520px,92vw)}
+.toast.bad{background:var(--bad);color:#fff}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{flex-direction:row;align-items:center;padding:8px 12px;gap:10px;overflow-x:auto;min-height:48px}
+  .mark span,.side-foot{display:none}
+  .nav{flex-direction:row;overflow-x:auto;min-width:0;flex:1}
+  .nav a{white-space:nowrap;padding:7px 10px}
+  .view{padding:14px 16px}.top{padding:10px 16px}
+}
+@media print{
+  .side,.top,.banner,.btn,#drawer-root,#modal-root,#toast-root{display:none!important}
+  .app{display:block}.main{height:auto}.view{overflow:visible;padding:0}
+  body{background:#fff}.panel,.tile{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="mark"><b>CRM BQS</b><span>Comercial · Desarrollo</span></div>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="side-foot"><span id="whoami"></span><button type="button" class="linklike" data-act="logout">Cambiar usuario</button></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <select id="f-owner" aria-label="Responsable"></select>
+      <input class="grow" type="search" id="f-q" placeholder="Buscar cliente, contacto, oportunidad, idea…" aria-label="Buscar">
+      <div class="menu-wrap">
+        <button type="button" class="btn primary" data-act="menu" aria-haspopup="true">+ Nuevo</button>
+        <div class="menu" id="menu" hidden>
+          <button type="button" data-act="nuevo" data-ent="oportunidades"><b>Oportunidad</b><small>Negocio dentro del embudo</small></button>
+          <button type="button" data-act="nuevo" data-ent="clientes">Cliente</button>
+          <button type="button" data-act="nuevo" data-ent="contactos">Contacto</button>
+          <button type="button" data-act="nuevo" data-ent="actividades">Actividad de seguimiento</button>
+          <button type="button" data-act="nuevo" data-ent="ideas"><b>Idea de desarrollo</b><small>Desarrollo e innovación</small></button>
+        </div>
+      </div>
+    </div>
+    <div class="banner">Datos guardados en este navegador. Para trabajo compartido, use <b>Informes → Copia de seguridad</b> al cambiar de equipo.</div>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div id="drawer-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<input type="file" id="pick-json" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= utilidades ================= */
+const KEY = 'crm-bqs-v1', YO = 'crm-bqs-yo';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtDT = iso => iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+const money = v => { v = Number(v) || 0; if (!v) return '—'; if (Math.abs(v) >= 1e9) return '$ ' + nf1.format(v / 1e9) + ' mil M'; if (Math.abs(v) >= 1e6) return '$ ' + nf1.format(v / 1e6) + ' M'; return '$ ' + nf.format(v); };
+const pctTxt = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sum = (arr, f) => arr.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+const fCierre = o => (o.actualizado || o.creado || '').slice(0, 10);
+
+/* ================= configuración inicial ================= */
+const DEF = () => ({
+  etapas: [
+    { id: 'e1', nombre: 'Contacto inicial', prob: 10, color: '#7CC6D6' },
+    { id: 'e2', nombre: 'Presentación enviada', prob: 20, color: '#3FA7C0' },
+    { id: 'e3', nombre: 'Reunión agendada', prob: 30, color: '#117F98' },
+    { id: 'e4', nombre: 'Diagnóstico / propuesta', prob: 40, color: '#0C6A80' },
+    { id: 'e5', nombre: 'Propuesta enviada', prob: 60, color: '#0A5366' },
+    { id: 'e6', nombre: 'Negociación', prob: 80, color: '#0A3440' },
+    { id: 'ganada', nombre: 'Ganada', prob: 100, color: '#23824A', cierre: true },
+    { id: 'perdida', nombre: 'Perdida', prob: 0, color: '#B4372B', cierre: true },
+    { id: 'pausa', nombre: 'En pausa', prob: 0, color: '#8A9A9E' }
+  ],
+  estadosIdea: [
+    { id: 'i1', nombre: 'Idea', color: '#7CC6D6' },
+    { id: 'i2', nombre: 'En evaluación', color: '#3FA7C0' },
+    { id: 'i3', nombre: 'Prototipo / piloto', color: '#117F98' },
+    { id: 'i4', nombre: 'Implementada', color: '#23824A' },
+    { id: 'i5', nombre: 'Descartada', color: '#8A9A9E' }
+  ],
+  tiposActividad: ['Llamada', 'Correo', 'WhatsApp', 'Reunión', 'Visita', 'Propuesta', 'Seguimiento'],
+  servicios: ['Restauración ecológica', 'Bioremediación', 'Biofertilizantes', 'Propagación in vitro', 'Consorcios microbianos', 'Nanobioconjugados', 'Neutralizador de olores', 'Investigación aplicada', 'Otro'],
+  tiposCliente: ['Operador petrolero', 'Empresa privada', 'Entidad pública', 'Academia / universidad', 'ONG / gremio', 'Otro'],
+  areas: ['Gerencia comercial', 'Gerencia de desarrollo', 'Innovación', 'Operaciones', 'Administración'],
+  dominio: ''
+});
+const vacio = () => ({ usuarios: [], clientes: [], contactos: [], oportunidades: [], actividades: [], ideas: [], auditoria: [], cfg: DEF() });
+
+let D = vacio();
+let ME = null;
+let V = 'tablero', ANIO = new Date().getFullYear();
+let FILTRO = { owner: 'all', q: '' }, ETAPA_SEL = null, DRAWER = null, LOG = { user: 'all', ent: 'all' };
+
+const SECCIONES = [
+  ['tablero', 'Tablero'], ['embudo', 'Embudo de ventas'], ['seguimiento', 'Seguimiento'],
+  ['clientes', 'Clientes'], ['contactos', 'Contactos'], ['desarrollo', 'Desarrollo e innovación'],
+  ['usuarios', 'Usuarios'], ['trazabilidad', 'Trazabilidad'], ['informes', 'Informes y Excel'], ['ajustes', 'Ajustes']
+];
+const ENT = { clientes: 'Cliente', contactos: 'Contacto', oportunidades: 'Oportunidad', actividades: 'Actividad', ideas: 'Idea', usuarios: 'Usuario', configuracion: 'Configuración' };
+const CAMPO = { nombre: 'nombre', sector: 'sector', ciudad: 'ciudad', responsableId: 'responsable', clienteId: 'cliente', oportunidadId: 'oportunidad', notas: 'notas', cargo: 'cargo', email: 'correo', telefono: 'teléfono', servicio: 'servicio', valor: 'valor', etapa: 'etapa', cierre: 'cierre estimado', descripcion: 'descripción', fecha: 'fecha', titulo: 'título', area: 'área', problema: 'problema', impacto: 'impacto', esfuerzo: 'esfuerzo', estado: 'estado', hecha: 'hecha', tipo: 'tipo' };
+const CAMPOS = {
+  clientes: [
+    { k: 'nombre', l: 'Nombre de la empresa u organización', req: 1, full: 1 },
+    { k: 'tipo', l: 'Tipo de cliente', t: 'sel', o: 'tiposCliente' },
+    { k: 'sector', l: 'Sector' },
+    { k: 'ciudad', l: 'Ciudad / departamento' },
+    { k: 'responsableId', l: 'Responsable', t: 'usuario' },
+    { k: 'notas', l: 'Notas', t: 'area', full: 1 }
+  ],
+  contactos: [
+    { k: 'nombre', l: 'Nombre completo', req: 1 },
+    { k: 'clienteId', l: 'Cliente', t: 'cliente', req: 1 },
+    { k: 'cargo', l: 'Cargo' },
+    { k: 'email', l: 'Correo', t: 'email' },
+    { k: 'telefono', l: 'Teléfono' },
+    { k: 'notas', l: 'Notas', t: 'area', full: 1 }
+  ],
+  oportunidades: [
+    { k: 'nombre', l: 'Nombre de la oportunidad', req: 1, full: 1 },
+    { k: 'clienteId', l: 'Cliente', t: 'cliente', req: 1 },
+    { k: 'servicio', l: 'Servicio', t: 'sel', o: 'servicios' },
+    { k: 'valor', l: 'Valor estimado (COP)', t: 'num' },
+    { k: 'etapa', l: 'Etapa del embudo', t: 'etapa', req: 1 },
+    { k: 'cierre', l: 'Cierre estimado', t: 'date' },
+    { k: 'responsableId', l: 'Responsable', t: 'usuario' },
+    { k: 'notas', l: 'Notas', t: 'area', full: 1 }
+  ],
+  actividades: [
+    { k: 'descripcion', l: 'Actividad', req: 1, full: 1 },
+    { k: 'tipo', l: 'Tipo', t: 'sel', o: 'tiposActividad' },
+    { k: 'fecha', l: 'Fecha', t: 'date', req: 1 },
+    { k: 'clienteId', l: 'Cliente', t: 'cliente' },
+    { k: 'oportunidadId', l: 'Oportunidad (opcional)', t: 'oportunidad' },
+    { k: 'responsableId', l: 'Responsable', t: 'usuario' }
+  ],
+  ideas: [
+    { k: 'titulo', l: 'Título de la idea', req: 1, full: 1 },
+    { k: 'area', l: 'Área', t: 'sel', o: 'areas' },
+    { k: 'problema', l: 'Problema u oportunidad que resuelve', t: 'area', full: 1 },
+    { k: 'descripcion', l: 'Descripción de la propuesta', t: 'area', full: 1 },
+    { k: 'impacto', l: 'Impacto (1 bajo · 5 alto)', t: 'nivel' },
+    { k: 'esfuerzo', l: 'Esfuerzo (1 bajo · 5 alto)', t: 'nivel' },
+    { k: 'estado', l: 'Estado', t: 'estado' },
+    { k: 'fecha', l: 'Fecha de la idea', t: 'date' },
+    { k: 'responsableId', l: 'Responsable', t: 'usuario' }
+  ]
+};
+
+/* ================= datos ================= */
+function cargar() {
+  try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.cfg) D = Object.assign(vacio(), x); }
+  catch (e) { toast('No se pudieron leer los datos guardados.', true); }
+}
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
+  catch (e) { toast('No se pudo guardar en este navegador: ' + e.message, true); return false; }
+}
+const porId = (arr, id) => arr.find(x => x.id === id);
+const nombreDe = (ent, r) => !r ? '' : ent === 'ideas' ? r.titulo : ent === 'actividades' ? r.descripcion : (r.nombre || '');
+const usuarioNombre = id => (porId(D.usuarios, id) || {}).nombre || '—';
+const clienteNombre = id => (porId(D.clientes, id) || {}).nombre || '—';
+const etapa = id => porId(D.cfg.etapas, id) || D.cfg.etapas[0];
+const esAbierta = o => { const e = etapa(o.etapa); return !e.cierre && e.id !== 'pausa'; };
+const probOf = o => etapa(o.etapa).prob;
+const ponderado = o => (Number(o.valor) || 0) * probOf(o) / 100;
+const etapasAbiertas = () => D.cfg.etapas.filter(e => !e.cierre && e.id !== 'pausa');
+const estadoIdea = i => porId(D.cfg.estadosIdea, i.estado) || D.cfg.estadosIdea[0];
+const ideaCerrada = i => ['i4', 'i5'].includes(i.estado);
+const prioridad = i => (Number(i.impacto) || 0) / Math.max(Number(i.esfuerzo) || 1, 1);
+const fOwner = r => FILTRO.owner === 'all' || r.responsableId === FILTRO.owner;
+const fq = (...t) => !FILTRO.q || norm(t.join(' ')).includes(norm(FILTRO.q));
+
+function audit(accion, ent, r, detalle = '') {
+  D.auditoria.push({
+    id: uid(), fecha: new Date().toISOString(),
+    usuarioId: ME ? ME.id : '', usuarioNombre: ME ? ME.nombre : 'Sistema',
+    accion, entidad: ent, entidadId: r ? r.id : '', entidadNombre: r ? nombreDe(ent, r) : '', detalle
+  });
+}
+function upsert(ent, rec) {
+  const arr = D[ent], i = arr.findIndex(x => x.id === rec.id);
+  if (i < 0) {
+    rec.creado = new Date().toISOString();
+    arr.push(rec);
+    audit('crear', ent, rec);
+  } else {
+    const antes = arr[i];
+    const cambios = Object.keys(rec).filter(k => !['creado', 'actualizado', 'ultimoIngreso'].includes(k) && String(antes[k] ?? '') !== String(rec[k] ?? ''));
+    rec.creado = antes.creado;
+    rec.actualizado = new Date().toISOString();
+    arr[i] = rec;
+    if (cambios.length) audit('editar', ent, rec, 'Campos: ' + cambios.map(k => CAMPO[k] || k).join(', '));
+  }
+  guardar(); render();
+}
+function borrar(ent, id) {
+  const arr = D[ent], r = porId(arr, id); if (!r) return;
+  if (ent === 'clientes' && (D.oportunidades.some(o => o.clienteId === id) || D.contactos.some(c => c.clienteId === id)))
+    return toast('Este cliente tiene oportunidades o contactos. Reasígnelos o elimínelos antes.', true);
+  if (!confirm(`¿Eliminar ${ENT[ent].toLowerCase()} “${nombreDe(ent, r)}”? La eliminación queda en la trazabilidad.`)) return;
+  arr.splice(arr.indexOf(r), 1);
+  audit('eliminar', ent, r);
+  DRAWER = null; guardar(); render(); toast('Registro eliminado.');
+}
+function toggleHecha(id) {
+  const a = porId(D.actividades, id); if (!a) return;
+  a.hecha = !a.hecha; a.fechaHecha = a.hecha ? today() : '';
+  audit(a.hecha ? 'completar' : 'reabrir', 'actividades', a);
+  guardar(); render();
+}
+function cambiosRapidos(k, el) {
+  if (k === 'anio') { ANIO = Number(el.value); return render(); }
+  if (k === 'log-user') { LOG.user = el.value; return render(); }
+  if (k === 'log-ent') { LOG.ent = el.value; return render(); }
+  if (k === 'op-etapa' || k === 'idea-estado') {
+    const ent = k === 'op-etapa' ? 'oportunidades' : 'ideas';
+    const campo = ent === 'oportunidades' ? 'etapa' : 'estado';
+    const lista = ent === 'oportunidades' ? D.cfg.etapas : D.cfg.estadosIdea;
+    const r = porId(D[ent], el.dataset.id); if (!r) return;
+    const antes = (lista.find(x => x.id === r[campo]) || {}).nombre || '—';
+    r[campo] = el.value;
+    const ahora = (lista.find(x => x.id === r[campo]) || {}).nombre || '—';
+    r.actualizado = new Date().toISOString();
+    audit(ent === 'oportunidades' ? 'cambiar etapa' : 'cambiar estado', ent, r, `de ${antes} a ${ahora}`);
+    guardar(); render();
+    toast(ent === 'oportunidades' && r.etapa === 'ganada' ? '¡Oportunidad ganada! Quedó en la trazabilidad.' : 'Cambio registrado en la trazabilidad.');
+  }
+}
+
+/* ================= usuarios e ingreso ================= */
+function pedirLogin() {
+  const yo = ME || {};
+  $('#modal-root').innerHTML = `<div class="overlay"><div class="dialog">
+    <header><h2>${ME ? 'Cambiar usuario' : 'Ingreso al CRM BQS'}</h2>${ME ? '<button type="button" class="btn ghost" data-act="cerrar-modal" aria-label="Cerrar">✕</button>' : ''}</header>
+    <form id="form-login" class="fgrid">
+      <p class="note full">Su nombre queda registrado en la trazabilidad de cada cambio. Use siempre el mismo correo para identificarse.</p>
+      <div class="f full"><label for="lg-nombre">Nombre y apellido *</label><input id="lg-nombre" name="nombre" required value="${esc(yo.nombre || '')}"></div>
+      <div class="f"><label for="lg-correo">Correo *</label><input id="lg-correo" name="correo" type="email" required value="${esc(yo.correo || '')}"></div>
+      <div class="f"><label for="lg-cargo">Cargo</label><input id="lg-cargo" name="cargo" value="${esc(yo.cargo || '')}"></div>
+      <div class="err" id="login-err" hidden></div>
+      <footer><span class="sp"></span><button type="submit" class="btn primary">Ingresar</button></footer>
+    </form></div></div>`;
+  const p = $('#lg-nombre'); if (p) p.focus();
+}
+function ingresar(form) {
+  const fd = new FormData(form);
+  const nombre = String(fd.get('nombre') || '').trim();
+  const correo = String(fd.get('correo') || '').trim().toLowerCase();
+  const cargo = String(fd.get('cargo') || '').trim();
+  const err = $('#login-err');
+  const dom = (D.cfg.dominio || '').trim().toLowerCase();
+  let msg = '';
+  if (!nombre || !correo) msg = 'Complete los campos obligatorios.';
+  else if (dom && !correo.endsWith('@' + dom)) msg = `Use su correo institucional (@${dom}).`;
+  if (msg) { err.textContent = msg; err.hidden = false; return; }
+  const ahora = new Date().toISOString();
+  let u = D.usuarios.find(x => (x.correo || '').toLowerCase() === correo);
+  if (u) Object.assign(u, { nombre, cargo, ultimoIngreso: ahora });
+  else { u = { id: uid(), nombre, correo, cargo, creado: ahora, ultimoIngreso: ahora }; D.usuarios.push(u); }
+  ME = u;
+  localStorage.setItem(YO, u.id);
+  audit('ingreso', 'usuarios', u);
+  guardar();
+  $('#modal-root').innerHTML = '';
+  render();
+  toast(`Bienvenido/a, ${nombre.split(' ')[0]}.`);
+}
+
+/* ================= componentes de interfaz ================= */
+function toast(t, malo) {
+  const r = $('#toast-root');
+  r.innerHTML = `<div class="toast ${malo ? 'bad' : ''}">${esc(t)}</div>`;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { r.innerHTML = ''; }, 3200);
+}
+const chipEtapa = id => { const e = etapa(id); return `<span class="chip co" style="--c:${e.color}">${esc(e.nombre)}</span>`; };
+const chipAccion = a => `<span class="pill ${({ crear: 'good', editar: 'mute', eliminar: 'bad', ingreso: 'warn', completar: 'good' })[a] || 'mute'}">${esc(a)}</span>`;
+const cabecera = (t, p, ent, lbl) => `<div class="vhead"><div><h1>${t}</h1><p>${p}</p></div>${ent ? `<button type="button" class="btn primary" data-act="nuevo" data-ent="${ent}">+ ${lbl}</button>` : ''}</div>`;
+function tabla(cols, filas, vacio) {
+  if (!filas) return `<div class="panel"><p class="empty">${vacio}</p></div>`;
+  return `<div class="tblwrap"><table class="tbl"><thead><tr>${cols.map(([t, c]) => `<th class="${c || ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+function barras(items, fmt = money) {
+  if (!items.length) return '<p class="empty">Sin datos para mostrar.</p>';
+  const max = Math.max(...items.map(i => i.v), 1);
+  return `<div class="bars">${items.map(i => `<div class="bar-row"><span class="bl">${esc(i.t)}</span><span class="bt"><i style="width:${i.v ? Math.max(i.v / max * 100, 2) : 0}%;background:${i.c || 'var(--brand)'}"></i></span><span class="bv">${fmt(i.v)}${i.n != null ? `<small> · ${i.n}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function agrupar(lista, kf, vf) {
+  const m = new Map();
+  for (const x of lista) { const k = kf(x); const c = m.get(k) || { t: k, v: 0, n: 0 }; c.v += Number(vf(x)) || 0; c.n++; m.set(k, c); }
+  return [...m.values()].sort((a, b) => b.v - a.v);
+}
+function tablaOps(lista) {
+  const filas = lista.map(o => `<tr data-act="ver" data-ent="oportunidades" data-id="${o.id}">
+    <td><b>${esc(o.nombre)}</b><span class="sub">${esc(clienteNombre(o.clienteId))}</span></td>
+    <td>${esc(o.servicio || '—')}</td><td class="num">${money(o.valor)}</td><td class="num">${money(ponderado(o))}</td>
+    <td>${chipEtapa(o.etapa)}</td><td>${fmtDate(o.cierre)}</td><td>${esc(usuarioNombre(o.responsableId))}</td></tr>`).join('');
+  return tabla([['Oportunidad'], ['Servicio'], ['Valor', 'num'], ['Ponderado', 'num'], ['Etapa'], ['Cierre est.'], ['Responsable']], filas,
+    'No hay oportunidades con estos filtros. Use “+ Nuevo” para registrar una.');
+}
+function filaAct(a) {
+  const op = porId(D.oportunidades, a.oportunidadId);
+  const cli = clienteNombre(a.clienteId || (op && op.clienteId));
+  return `<li class="arow ${!a.hecha && a.fecha < today() ? 'late' : ''}">
+    <span class="adate">${fmtDate(a.fecha)}</span>
+    <span class="amain"><span class="adesc">${esc(a.descripcion)}</span><span class="ares">${esc(a.tipo || '')} · ${esc(cli)}${op ? ' · ' + esc(op.nombre) : ''}</span></span>
+    <span class="who">${esc(usuarioNombre(a.responsableId))}</span>
+    <span class="abtns"><button type="button" class="btn sm" data-act="hecha" data-id="${a.id}">${a.hecha ? 'Reabrir' : '✓ Hecha'}</button><button type="button" class="btn sm ghost" data-act="editar" data-ent="actividades" data-id="${a.id}">Editar</button></span></li>`;
+}
+function tarjetaIdea(i) {
+  const e = estadoIdea(i);
+  return `<article class="ocard" style="--c:${e.color}" data-act="ver" data-ent="ideas" data-id="${i.id}">
+    <b>${esc(i.titulo)}</b><span class="l2">${esc(i.area || '—')} · ${esc(usuarioNombre(i.responsableId))}</span>
+    <span class="l3"><span class="pill mute">Impacto ${esc(i.impacto || '—')}</span><span class="pill mute">Esfuerzo ${esc(i.esfuerzo || '—')}</span><span class="val">Prioridad ${prioridad(i).toFixed(1)}</span></span></article>`;
+}
+
+/* ================= vistas ================= */
+function vTablero() {
+  const ops = D.oportunidades.filter(fOwner);
+  const abiertas = ops.filter(esAbierta);
+  const enAnio = o => fCierre(o).slice(0, 4) === String(ANIO);
+  const ganadas = ops.filter(o => o.etapa === 'ganada' && enAnio(o));
+  const perdidas = ops.filter(o => o.etapa === 'perdida' && enAnio(o));
+  const vAb = sum(abiertas, o => o.valor), vPond = sum(abiertas, ponderado), vGan = sum(ganadas, o => o.valor);
+  const cierre = abiertas.filter(o => probOf(o) >= 60), vCierre = sum(cierre, o => o.valor);
+  const tasa = ganadas.length + perdidas.length ? Math.round(ganadas.length / (ganadas.length + perdidas.length) * 100) + ' %' : '—';
+  const venc = D.actividades.filter(a => fOwner(a) && !a.hecha && a.fecha < today()).length;
+  const ideasActivas = D.ideas.filter(i => fOwner(i) && !ideaCerrada(i)).length;
+
+  const head = abiertas.length
+    ? `El pipeline abierto suma ${money(vAb)}; ${pctTxt(vCierre, vAb)} de ese valor ya está en propuesta o negociación`
+    : 'Aún no hay oportunidades abiertas. Registre la primera desde Embudo de ventas.';
+  const tiles = [
+    ['Pipeline abierto', money(vAb), `${abiertas.length} oportunidades`, 'brand'],
+    ['Valor ponderado', money(vPond), 'valor × probabilidad de etapa', 'brand'],
+    [`Ganado ${ANIO}`, money(vGan), `${ganadas.length} cierres`, 'good'],
+    ['Tasa de cierre', tasa, `${ganadas.length} ganadas · ${perdidas.length} perdidas`, 'good'],
+    ['Actividades vencidas', String(venc), 'requieren acción', venc ? 'bad' : 'good'],
+    ['Ideas activas', String(ideasActivas), 'desarrollo e innovación', 'warn']
+  ].map(([k, v, s, c]) => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
+
+  const porEtapa = etapasAbiertas().map(e => { const l = abiertas.filter(o => o.etapa === e.id); return { t: e.nombre, v: sum(l, o => o.valor), n: l.length, c: e.color }; });
+  const porServ = agrupar(abiertas, o => o.servicio || 'Sin servicio', o => o.valor);
+  const porResp = agrupar(abiertas, o => usuarioNombre(o.responsableId), ponderado);
+  const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const porMes = meses.map((m, i) => ({ t: m, v: sum(ganadas.filter(o => fCierre(o).slice(5, 7) === pad(i + 1)), o => o.valor) }));
+  const maxM = Math.max(...porMes.map(m => m.v), 1);
+  const colMes = `<div class="cols-v">${porMes.map(m => `<div class="col-v" title="${m.t}: ${money(m.v)}"><span class="cv-val">${m.v ? money(m.v) : ''}</span><i style="height:${m.v / maxM * 100}%"></i><span class="cv-lbl">${m.t}</span></div>`).join('')}</div>`;
+  const ideasEst = D.cfg.estadosIdea.map(e => ({ t: e.nombre, v: D.ideas.filter(i => fOwner(i) && i.estado === e.id).length, c: e.color }));
+
+  const top = porEtapa.filter(x => x.v).sort((a, b) => b.v - a.v)[0];
+  const lider = porResp.slice().sort((a, b) => b.v - a.v)[0];
+  const lect = [];
+  if (top) lect.push(`Mayor concentración de valor: <b>${esc(top.t)}</b> con ${money(top.v)} (${pctTxt(top.v, vAb)} del pipeline).`);
+  if (lider && lider.v) lect.push(`Mayor valor ponderado por responsable: <b>${esc(lider.t)}</b>, ${money(lider.v)}.`);
+  lect.push(venc ? `Hay <b>${venc}</b> actividades vencidas: revíselas en Seguimiento.` : 'No hay actividades vencidas.');
+
+  const anios = []; for (let y = new Date().getFullYear() - 3; y <= new Date().getFullYear() + 1; y++) anios.push(y);
+  return `<section class="ig-head">
+      <div class="row"><span class="eyebrow">Tablero gerencial</span>
+        <select data-chg="anio" aria-label="Año" style="width:auto">${anios.map(y => `<option ${y === ANIO ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+      <h1>${esc(head)}</h1>
+    </section>
+    <div class="tiles">${tiles}</div>
+    <div class="grid2">
+      <section class="panel"><header><h2>Valor del pipeline por etapa</h2><small>abiertas</small></header>${barras(porEtapa)}</section>
+      <section class="panel"><header><h2>Ganado por mes</h2><small>${ANIO}</small></header>${colMes}</section>
+      <section class="panel"><header><h2>Valor por servicio</h2><small>abiertas</small></header>${barras(porServ)}</section>
+      <section class="panel"><header><h2>Valor ponderado por responsable</h2></header>${barras(porResp)}</section>
+      <section class="panel"><header><h2>Ideas de desarrollo por estado</h2></header>${barras(ideasEst, v => String(v))}</section>
+      <section class="panel lectura"><header><h2>Lectura para la gerencia</h2></header>
+        <ul>${lect.map(x => `<li>${x}</li>`).join('')}</ul>
+        <small class="fuente">Fuente: registros del CRM al ${fmtDate(today())}. Valor ponderado = valor × probabilidad de la etapa.</small></section>
+    </div>`;
+}
+
+function vEmbudo() {
+  const abiertas = etapasAbiertas();
+  const n = abiertas.length;
+  const ops = D.oportunidades.filter(o => fOwner(o) && fq(o.nombre, clienteNombre(o.clienteId), o.servicio));
+  const bandas = abiertas.map((e, i) => {
+    const l = ops.filter(o => o.etapa === e.id && esAbierta(o));
+    const L1 = 40 * i / n, L2 = 40 * (i + 1) / n;
+    return `<div class="prow">
+      <div class="plabel"><b>${esc(e.nombre)}</b><small>${e.prob} % de probabilidad</small></div>
+      <button type="button" class="band ${ETAPA_SEL === e.id ? 'sel' : ''}" data-act="etapa" data-id="${e.id}"
+        style="background:${e.color};clip-path:polygon(${L1}% 0,${100 - L1}% 0,${100 - L2}% 100%,${L2}% 100%)">
+        <span>${l.length} oportunidades</span><span>${money(sum(l, o => o.valor))}</span></button></div>`;
+  }).join('');
+  const lados = ['ganada', 'perdida', 'pausa'].map(id => {
+    const e = etapa(id), l = ops.filter(o => o.etapa === id);
+    return `<div class="tile" style="border-left-color:${e.color}"><span class="k">${esc(e.nombre)}</span><span class="v">${money(sum(l, o => o.valor))}</span><span class="s">${l.length} oportunidades</span></div>`;
+  }).join('');
+  const lista = ops.filter(o => !ETAPA_SEL || o.etapa === ETAPA_SEL)
+    .sort((a, b) => D.cfg.etapas.findIndex(e => e.id === a.etapa) - D.cfg.etapas.findIndex(e => e.id === b.etapa) || (Number(b.valor) || 0) - (Number(a.valor) || 0));
+  return cabecera('Embudo de ventas', 'Cada franja es una etapa; la base se angosta hacia el cierre. Haga clic en una franja para filtrar la lista.', 'oportunidades', 'Oportunidad') +
+    `<div class="grid-emb">
+      <section class="panel"><header><h2>Pirámide invertida por etapa</h2>
+        <small>${ETAPA_SEL ? `<button type="button" class="linklike" data-act="etapa-quitar">Quitar filtro</button>` : 'valor por etapa abierta'}</small></header>
+        <div class="pyr">${bandas}</div></section>
+      <div class="tiles tiles-side">${lados}</div>
+    </div>
+    <section class="panel"><header><h2>Oportunidades ${ETAPA_SEL ? '· ' + esc(etapa(ETAPA_SEL).nombre) : ''}</h2><small>${lista.length}</small></header>${tablaOps(lista)}</section>`;
+}
+
+function vSeguimiento() {
+  const hoy = today();
+  const acts = D.actividades.filter(a => fOwner(a) && fq(a.descripcion, clienteNombre(a.clienteId)));
+  const pend = acts.filter(a => !a.hecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const hechas = acts.filter(a => a.hecha).sort((a, b) => (b.fechaHecha || '').localeCompare(a.fechaHecha || '')).slice(0, 10);
+  const grupos = [
+    ['Vencidas', pend.filter(a => a.fecha < hoy)],
+    ['Hoy', pend.filter(a => a.fecha === hoy)],
+    ['Próximos 7 días', pend.filter(a => a.fecha > hoy && a.fecha <= addDays(hoy, 7))],
+    ['Más adelante', pend.filter(a => a.fecha > addDays(hoy, 7))]
+  ];
+  const sinProx = D.oportunidades.filter(o => esAbierta(o) && fOwner(o) && !D.actividades.some(a => a.oportunidadId === o.id && !a.hecha));
+  return cabecera('Seguimiento', 'Actividades pendientes por fecha. Marque cada una al completarla; queda registrada en la trazabilidad.', 'actividades', 'Actividad') +
+    grupos.map(([t, l]) => `<section class="panel"><header><h2>${t}</h2><small>${l.length}</small></header>${l.length ? `<ul class="alist">${l.map(filaAct).join('')}</ul>` : '<p class="empty">Sin actividades.</p>'}</section>`).join('') +
+    `<section class="panel"><header><h2>Oportunidades abiertas sin próxima actividad</h2><small>${sinProx.length}</small></header>
+      ${sinProx.length ? `<ul class="alist">${sinProx.map(o => `<li class="arow"><span class="adate">${esc(etapa(o.etapa).nombre)}</span>
+        <span class="amain"><span class="adesc">${esc(o.nombre)}</span><span class="ares">${esc(clienteNombre(o.clienteId))} · ${money(o.valor)}</span></span>
+        <span class="who">${esc(usuarioNombre(o.responsableId))}</span>
+        <button type="button" class="btn sm" data-act="nuevo" data-ent="actividades" data-op="${o.id}">Programar</button></li>`).join('')}</ul>` : '<p class="empty">Todas las oportunidades abiertas tienen próxima actividad.</p>'}</section>
+    <section class="panel"><header><h2>Completadas recientemente</h2><small>${hechas.length}</small></header>${hechas.length ? `<ul class="alist">${hechas.map(filaAct).join('')}</ul>` : '<p class="empty">Aún no hay actividades completadas.</p>'}</section>`;
+}
+
+function vClientes() {
+  const lista = D.clientes.filter(c => fOwner(c) && fq(c.nombre, c.sector, c.ciudad, c.tipo)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const filas = lista.map(c => {
+    const ops = D.oportunidades.filter(o => o.clienteId === c.id);
+    const nCon = D.contactos.filter(k => k.clienteId === c.id).length;
+    return `<tr data-act="ver" data-ent="clientes" data-id="${c.id}">
+      <td><b>${esc(c.nombre)}</b><span class="sub">${esc(c.sector || '')}</span></td><td>${esc(c.tipo || '—')}</td><td>${esc(c.ciudad || '—')}</td>
+      <td class="num">${nCon}</td><td class="num">${ops.length}</td><td class="num">${money(sum(ops.filter(esAbierta), o => o.valor))}</td><td>${esc(usuarioNombre(c.responsableId))}</td></tr>`;
+  }).join('');
+  return cabecera('Clientes', 'Empresas y entidades con las que trabaja BQS. Haga clic para ver contactos, oportunidades y trazabilidad.', 'clientes', 'Cliente') +
+    tabla([['Cliente'], ['Tipo'], ['Ciudad'], ['Contactos', 'num'], ['Oport.', 'num'], ['Valor abierto', 'num'], ['Responsable']], filas, 'Aún no hay clientes registrados.');
+}
+
+function vContactos() {
+  const lista = D.contactos.filter(c => fq(c.nombre, c.cargo, c.email, clienteNombre(c.clienteId))).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const filas = lista.map(c => `<tr data-act="ver" data-ent="contactos" data-id="${c.id}">
+    <td><b>${esc(c.nombre)}</b></td><td>${esc(c.cargo || '—')}</td><td>${esc(clienteNombre(c.clienteId))}</td><td>${esc(c.email || '—')}</td><td>${esc(c.telefono || '—')}</td></tr>`).join('');
+  return cabecera('Contactos', 'Personas de cada cliente con las que se hace seguimiento.', 'contactos', 'Contacto') +
+    tabla([['Nombre'], ['Cargo'], ['Cliente'], ['Correo'], ['Teléfono']], filas, 'Aún no hay contactos registrados.');
+}
+
+function vDesarrollo() {
+  const ideas = D.ideas.filter(i => fOwner(i) && fq(i.titulo, i.problema, i.area));
+  const cols = D.cfg.estadosIdea.map(e => {
+    const l = ideas.filter(i => i.estado === e.id).sort((a, b) => prioridad(b) - prioridad(a));
+    return `<section class="col" style="--c:${e.color}"><header><b>${esc(e.nombre)}</b><span>${l.length} ${l.length === 1 ? 'idea' : 'ideas'}</span></header>
+      <div class="cards">${l.map(tarjetaIdea).join('') || '<p class="empty">Sin ideas en este estado.</p>'}</div></section>`;
+  }).join('');
+  return cabecera('Desarrollo e innovación', 'Banco de ideas con trazabilidad: cada idea registra quién la propuso, cómo evolucionó y qué decisión se tomó. Prioridad = impacto ÷ esfuerzo.', 'ideas', 'Idea') +
+    `<div class="kan">${cols}</div>`;
+}
+
+function vUsuarios() {
+  const filas = D.usuarios.filter(u => fq(u.nombre, u.cargo, u.area, u.correo)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(u => {
+    const acc = D.auditoria.filter(a => a.usuarioId === u.id);
+    const ult = acc[acc.length - 1];
+    return `<tr>
+      <td><b>${esc(u.nombre)}</b> ${ME && ME.id === u.id ? '<span class="pill good">Usted</span>' : ''}<span class="sub">${esc(u.correo || '')}</span></td>
+      <td>${esc(u.cargo || '—')}</td><td>${fmtDT(u.creado)}</td><td>${fmtDT(u.ultimoIngreso)}</td>
+      <td class="num">${acc.length}</td><td>${ult ? `${chipAccion(ult.accion)} <span class="sub">${esc(ult.entidadNombre || ENT[ult.entidad] || '')}</span>` : '—'}</td>
+      <td><button type="button" class="btn sm" data-act="ver-usuario" data-id="${u.id}">Trazabilidad</button></td></tr>`;
+  }).join('');
+  return cabecera('Usuarios', `Personas que usan el CRM. Cada ingreso y cada cambio queda con el nombre de quien lo hizo. ${D.usuarios.length} registrados en este navegador.`, '', '') +
+    tabla([['Persona'], ['Cargo'], ['Primer ingreso'], ['Último ingreso'], ['Acciones', 'num'], ['Última acción'], ['']], filas, 'Aún no hay usuarios registrados.');
+}
+
+function vTrazabilidad() {
+  const lista = D.auditoria.filter(a => (LOG.user === 'all' || a.usuarioId === LOG.user) && (LOG.ent === 'all' || a.entidad === LOG.ent) && fq(a.entidadNombre, a.detalle, a.usuarioNombre, a.accion)).slice(-500).reverse();
+  const opsUsr = D.usuarios.map(u => `<option value="${u.id}" ${LOG.user === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('');
+  const opsEnt = Object.entries(ENT).map(([k, v]) => `<option value="${k}" ${LOG.ent === k ? 'selected' : ''}>${v}</option>`).join('');
+  const filas = lista.map(a => `<tr><td>${fmtDT(a.fecha)}</td><td>${esc(a.usuarioNombre)}</td><td>${chipAccion(a.accion)}</td><td>${esc(ENT[a.entidad] || a.entidad)}</td><td>${esc(a.entidadNombre || '—')}</td><td class="sub-td">${esc(a.detalle || '')}</td></tr>`).join('');
+  return cabecera('Trazabilidad', 'Registro cronológico de ingresos, altas, cambios, cambios de etapa y eliminaciones: quién y cuándo.', '', '') +
+    `<div class="filtros"><label>Usuario <select data-chg="log-user"><option value="all">Todos</option>${opsUsr}</select></label>
+      <label>Módulo <select data-chg="log-ent"><option value="all">Todos</option>${opsEnt}</select></label><small class="note">${lista.length} movimientos</small></div>` +
+    tabla([['Fecha'], ['Usuario'], ['Acción'], ['Módulo'], ['Registro'], ['Detalle']], filas, 'Sin movimientos con estos filtros.');
+}
+
+function vInformes() {
+  const c = k => D[k].length;
+  const cont = [['Clientes', 'clientes'], ['Contactos', 'contactos'], ['Oportunidades', 'oportunidades'], ['Actividades', 'actividades'], ['Ideas', 'ideas'], ['Usuarios', 'usuarios'], ['Movimientos', 'auditoria']];
+  return cabecera('Informes y Excel', 'Excel para análisis, informe imprimible en PDF y copia de seguridad para respaldo o traslado a otro equipo.', '', '') +
+    `<div class="cols3">
+      <section class="panel"><header><h2>Excel completo</h2></header><p class="note">Hojas: resumen por etapa, oportunidades, clientes, contactos, actividades, ideas, usuarios y trazabilidad.</p>
+        <div><button type="button" class="btn primary" data-act="excel">Descargar Excel</button></div></section>
+      <section class="panel"><header><h2>Informe en PDF</h2></header><p class="note">Imprime la vista actual. Elija “Guardar como PDF” en el diálogo de impresión.</p>
+        <div><button type="button" class="btn" data-act="imprimir">Imprimir / PDF</button></div></section>
+      <section class="panel"><header><h2>Copia de seguridad</h2></header><p class="note">Archivo .json con todos los datos. Para restaurar, elija un archivo guardado.</p>
+        <div class="filtros"><button type="button" class="btn" data-act="copia">Descargar copia</button><button type="button" class="btn" data-act="restaurar">Restaurar copia</button></div></section>
+    </div>
+    <section class="panel"><header><h2>Contenido actual</h2></header>
+      <div class="tiles">${cont.map(([t, k]) => `<div class="tile brand"><span class="k">${t}</span><span class="v">${c(k)}</span></div>`).join('')}</div></section>`;
+}
+
+function vAjustes() {
+  const c = D.cfg;
+  const et = c.etapas.map(e => `<div class="fila-cfg"><input type="text" data-et="${e.id}" value="${esc(e.nombre)}" aria-label="Nombre de la etapa">
+    <input type="number" min="0" max="100" data-pb="${e.id}" value="${e.prob}" aria-label="Probabilidad %"><input type="color" data-co="${e.id}" value="${e.color}" aria-label="Color"></div>`).join('');
+  const ie = c.estadosIdea.map(e => `<div class="fila-cfg"><input type="text" data-ie="${e.id}" value="${esc(e.nombre)}" aria-label="Nombre del estado"><span class="note">estado</span><input type="color" data-ic="${e.id}" value="${e.color}" aria-label="Color"></div>`).join('');
+  const lista = (k, t) => `<div class="f"><label for="l-${k}">${t} (una por línea)</label><textarea id="l-${k}" rows="6">${esc(c[k].join('\n'))}</textarea></div>`;
+  return cabecera('Ajustes', 'Etapas, estados y listas que usan los formularios. Cambiarlos no altera los registros existentes.', '', '') +
+    `<div class="grid2">
+      <section class="panel"><header><h2>Etapas del embudo</h2><small>nombre · probabilidad · color</small></header>${et}</section>
+      <section class="panel"><header><h2>Estados de ideas</h2><small>nombre · color</small></header>${ie}</section>
+    </div>
+    <section class="panel"><header><h2>Listas</h2></header>
+      <div class="grid2">${lista('tiposActividad', 'Tipos de actividad')}${lista('servicios', 'Servicios')}${lista('tiposCliente', 'Tipos de cliente')}${lista('areas', 'Áreas')}</div>
+      <div class="f"><label for="cfg-dominio">Dominio de correo permitido para ingresar (ej. bqs.com.co). Vacío = sin restricción</label>
+        <input id="cfg-dominio" type="text" value="${esc(c.dominio || '')}"></div>
+    </section>
+    <div><button type="button" class="btn primary" data-act="guardar-config">Guardar cambios</button></div>
+    <section class="panel"><header><h2>Datos de este navegador</h2></header>
+      <p class="note">Borra clientes, oportunidades, ideas, usuarios y trazabilidad guardados en este equipo. Antes descargue una copia de seguridad.</p>
+      <div><button type="button" class="btn danger" data-act="borrar-todo">Borrar todos los datos de este navegador</button></div></section>`;
+}
+
+/* ================= Excel, copia y restauración ================= */
+function cargarXlsx() {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('La biblioteca de Excel no está disponible.'));
+    s.onerror = () => rej(new Error('No se pudo cargar el módulo de Excel: revise la conexión a internet.'));
+    document.head.appendChild(s);
+  });
+}
+async function exportarExcel() {
+  try {
+    const X = window.XLSX || await cargarXlsx();
+    const wb = X.utils.book_new();
+    const hoja = (nombre, filas) => X.utils.book_append_sheet(wb, X.utils.json_to_sheet(filas.length ? filas : [{ Aviso: 'Sin registros' }]), nombre);
+    hoja('Resumen por etapa', D.cfg.etapas.map(e => {
+      const l = D.oportunidades.filter(o => o.etapa === e.id);
+      return { Etapa: e.nombre, 'Probabilidad (%)': e.prob, Oportunidades: l.length, Valor: sum(l, o => o.valor), Ponderado: sum(l, ponderado) };
+    }));
+    hoja('Oportunidades', D.oportunidades.map(o => ({ Oportunidad: o.nombre, Cliente: clienteNombre(o.clienteId), Servicio: o.servicio || '', Etapa: etapa(o.etapa).nombre, 'Probabilidad (%)': probOf(o), Valor: Number(o.valor) || 0, Ponderado: ponderado(o), 'Cierre estimado': o.cierre || '', Responsable: usuarioNombre(o.responsableId), Creada: (o.creado || '').slice(0, 10) })));
+    hoja('Clientes', D.clientes.map(c => ({ Cliente: c.nombre, Tipo: c.tipo || '', Sector: c.sector || '', Ciudad: c.ciudad || '', Responsable: usuarioNombre(c.responsableId), Notas: c.notas || '' })));
+    hoja('Contactos', D.contactos.map(c => ({ Nombre: c.nombre, Cargo: c.cargo || '', Cliente: clienteNombre(c.clienteId), Correo: c.email || '', Teléfono: c.telefono || '' })));
+    hoja('Actividades', D.actividades.map(a => ({ Fecha: a.fecha, Actividad: a.descripcion, Tipo: a.tipo || '', Cliente: clienteNombre(a.clienteId), Oportunidad: (porId(D.oportunidades, a.oportunidadId) || {}).nombre || '', Responsable: usuarioNombre(a.responsableId), Hecha: a.hecha ? 'Sí' : 'No' })));
+    hoja('Ideas', D.ideas.map(i => ({ Título: i.titulo, Área: i.area || '', Problema: i.problema || '', Descripción: i.descripcion || '', Impacto: Number(i.impacto) || '', Esfuerzo: Number(i.esfuerzo) || '', Prioridad: Number(prioridad(i).toFixed(1)), Estado: estadoIdea(i).nombre, Responsable: usuarioNombre(i.responsableId), Fecha: i.fecha || '' })));
+    hoja('Usuarios', D.usuarios.map(u => ({ Nombre: u.nombre, Cargo: u.cargo || '', Correo: u.correo || '', 'Primer ingreso': fmtDT(u.creado), 'Último ingreso': fmtDT(u.ultimoIngreso), Acciones: D.auditoria.filter(a => a.usuarioId === u.id).length })));
+    hoja('Trazabilidad', D.auditoria.map(a => ({ Fecha: fmtDT(a.fecha), Usuario: a.usuarioNombre, Acción: a.accion, Módulo: ENT[a.entidad] || a.entidad, Registro: a.entidadNombre || '', Detalle: a.detalle || '' })));
+    X.writeFile(wb, `CRM_BQS_${today()}.xlsx`);
+    toast('Excel descargado.');
+  } catch (e) { toast(e.message, true); }
+}
+function copiaJSON() {
+  audit('copia de seguridad', 'usuarios', ME);
+  guardar();
+  const blob = new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `CRM_BQS_respaldo_${today()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  render(); toast('Copia descargada.');
+}
+function restaurar(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const x = JSON.parse(rd.result);
+      if (!x || !x.cfg || !Array.isArray(x.oportunidades)) throw new Error('El archivo no es una copia del CRM BQS.');
+      if (!confirm('Esto reemplaza todos los datos de este navegador por los de la copia. ¿Continuar?')) return;
+      D = Object.assign(vacio(), x);
+      audit('restaurar copia', 'usuarios', ME);
+      guardar(); render(); toast('Copia restaurada.');
+    } catch (e) { toast(e.message, true); }
+  };
+  rd.readAsText(file);
+}
+function guardarConfig() {
+  $$('[data-et]').forEach(inp => { const e = porId(D.cfg.etapas, inp.dataset.et); if (e && inp.value.trim()) e.nombre = inp.value.trim(); });
+  $$('[data-pb]').forEach(inp => { const e = porId(D.cfg.etapas, inp.dataset.pb); if (e) e.prob = Math.min(100, Math.max(0, Number(inp.value) || 0)); });
+  $$('[data-co]').forEach(inp => { const e = porId(D.cfg.etapas, inp.dataset.co); if (e) e.color = inp.value; });
+  $$('[data-ie]').forEach(inp => { const e = porId(D.cfg.estadosIdea, inp.dataset.ie); if (e && inp.value.trim()) e.nombre = inp.value.trim(); });
+  $$('[data-ic]').forEach(inp => { const e = porId(D.cfg.estadosIdea, inp.dataset.ic); if (e) e.color = inp.value; });
+  for (const k of ['tiposActividad', 'servicios', 'tiposCliente', 'areas']) {
+    const v = ($('#l-' + k)?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+    if (v.length) D.cfg[k] = [...new Set(v)];
+  }
+  const dom = $('#cfg-dominio'); if (dom) D.cfg.dominio = dom.value.trim().toLowerCase();
+  audit('configurar', 'configuracion', null, 'Etapas, estados, listas o dominio');
+  guardar(); render(); toast('Configuración guardada.');
+}
+function borrarTodo() {
+  if (!confirm('Se eliminarán TODOS los datos de este navegador (clientes, oportunidades, ideas, usuarios y trazabilidad). ¿Continuar?')) return;
+  D = vacio(); ME = null; localStorage.removeItem(YO);
+  guardar(); DRAWER = null; render(); pedirLogin();
+}
+
+/* ================= formularios ================= */
+function opcionesDe(f) {
+  const orden = (a, b) => a[1].localeCompare(b[1], 'es');
+  switch (f.t) {
+    case 'usuario': return D.usuarios.map(u => [u.id, u.nombre]).sort(orden);
+    case 'cliente': return D.clientes.map(c => [c.id, c.nombre]).sort(orden);
+    case 'oportunidad': return D.oportunidades.map(o => [o.id, o.nombre]).sort(orden);
+    case 'etapa': return D.cfg.etapas.map(e => [e.id, e.nombre]);
+    case 'estado': return D.cfg.estadosIdea.map(e => [e.id, e.nombre]);
+    case 'nivel': return [1, 2, 3, 4, 5].map(n => [String(n), String(n)]);
+    default: return (D.cfg[f.o] || []).map(x => [x, x]);
+  }
+}
+function campoHtml(f, vals) {
+  const v = vals[f.k] ?? '';
+  const id = 'ff-' + f.k;
+  let ctl;
+  if (f.t === 'area') ctl = `<textarea id="${id}" name="${f.k}" rows="3">${esc(v)}</textarea>`;
+  else if (['sel', 'usuario', 'cliente', 'oportunidad', 'etapa', 'estado', 'nivel'].includes(f.t)) {
+    ctl = `<select id="${id}" name="${f.k}"><option value="">— Seleccione —</option>${opcionesDe(f).map(([val, lbl]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select>`;
+  } else {
+    const tipo = f.t === 'num' ? 'number' : f.t === 'date' ? 'date' : f.t === 'email' ? 'email' : 'text';
+    ctl = `<input id="${id}" name="${f.k}" type="${tipo}" ${f.t === 'num' ? 'step="any" min="0"' : ''} value="${esc(v)}">`;
+  }
+  return `<div class="f ${f.full ? 'full' : ''}"><label for="${id}">${esc(f.l)}${f.req ? ' *' : ''}</label>${ctl}</div>`;
+}
+function abrirForm(ent, id, pre = {}) {
+  const r = id ? porId(D[ent], id) : null;
+  if (id && !r) return;
+  const vals = Object.assign({ responsableId: ME ? ME.id : '', fecha: today(), etapa: 'e1', estado: D.cfg.estadosIdea[0].id, impacto: '3', esfuerzo: '3' }, pre, r || {});
+  $('#modal-root').innerHTML = `<div class="overlay"><div class="dialog">
+    <header><h2>${r ? 'Editar' : 'Nuevo'} ${ENT[ent].toLowerCase()}</h2><button type="button" class="btn ghost" data-act="cerrar-modal" aria-label="Cerrar">✕</button></header>
+    <form class="fgrid" data-form="${ent}" data-id="${id || ''}">
+      ${CAMPOS[ent].map(f => campoHtml(f, vals)).join('')}
+      <div class="err" id="form-err" hidden></div>
+      <footer><span class="sp"></span><button type="button" class="btn" data-act="cerrar-modal">Cancelar</button><button type="submit" class="btn primary">Guardar</button></footer>
+    </form></div></div>`;
+  const primero = $('#modal-root input, #modal-root textarea'); if (primero) primero.focus();
+}
+function cerrarModal() { $('#modal-root').innerHTML = ''; }
+function enviarForm(form) {
+  const ent = form.dataset.form, id = form.dataset.id;
+  const fd = new FormData(form);
+  const datos = {};
+  for (const f of CAMPOS[ent]) {
+    let v = String(fd.get(f.k) ?? '').trim();
+    if (f.t === 'num') v = v === '' ? 0 : Number(v);
+    if (f.t === 'nivel') v = v ? Number(v) : '';
+    if (f.req && v === '') {
+      const err = $('#form-err', form); err.textContent = `Falta completar: ${f.l}`; err.hidden = false;
+      const campo = form.elements[f.k]; if (campo) campo.focus();
+      return;
+    }
+    datos[f.k] = v;
+  }
+  const previo = id ? porId(D[ent], id) : null;
+  const rec = Object.assign({}, previo || {}, datos, { id: id || uid() });
+  if (!rec.responsableId && ME) rec.responsableId = ME.id;
+  if (ent === 'actividades') {
+    if (!previo) rec.hecha = false;
+    if (rec.oportunidadId && !rec.clienteId) { const op = porId(D.oportunidades, rec.oportunidadId); if (op) rec.clienteId = op.clienteId; }
+  }
+  cerrarModal();
+  upsert(ent, rec);
+  toast(previo ? 'Cambios guardados.' : `${ENT[ent]} creado.`);
+}
+
+/* ================= panel lateral (detalle y trazabilidad) ================= */
+function renderDrawer() {
+  const el = $('#drawer-root');
+  if (!DRAWER) { el.innerHTML = ''; return; }
+  const { ent, id } = DRAWER;
+  const r = porId(D[ent] || [], id);
+  if (!r) { DRAWER = null; el.innerHTML = ''; return; }
+  const traz = D.auditoria.filter(a => a.entidadId === id).slice(-40).reverse();
+  const trazHtml = traz.length
+    ? `<ul class="timeline">${traz.map(a => `<li><span class="tl-f">${fmtDT(a.fecha)}</span><span><b>${esc(a.usuarioNombre)}</b> · ${chipAccion(a.accion)}${a.detalle ? `<br><small>${esc(a.detalle)}</small>` : ''}</span></li>`).join('')}</ul>`
+    : '<p class="empty">Sin movimientos.</p>';
+  const dl = pares => `<dl class="dl">${pares.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const seccion = (t, items, vacio) => `<section class="sec"><header><h2>${t}</h2><small>${items.length}</small></header>${items.length ? items.join('') : `<p class="empty">${vacio}</p>`}</section>`;
+  const item = (main, acc) => `<div class="item"><div>${main}</div><div>${acc}</div></div>`;
+  let cuerpo = '';
+  if (ent === 'clientes') {
+    const cons = D.contactos.filter(c => c.clienteId === id), ops = D.oportunidades.filter(o => o.clienteId === id);
+    cuerpo = dl([['Tipo', esc(r.tipo || '—')], ['Sector', esc(r.sector || '—')], ['Ciudad', esc(r.ciudad || '—')], ['Responsable', esc(usuarioNombre(r.responsableId))], ['Notas', esc(r.notas || '—')]])
+      + seccion('Contactos', cons.map(c => item(`<b>${esc(c.nombre)}</b><small>${esc(c.cargo || '')} · ${esc(c.email || '')} ${esc(c.telefono || '')}</small>`, `<button type="button" class="btn sm ghost" data-act="editar" data-ent="contactos" data-id="${c.id}">Editar</button>`)), 'Sin contactos todavía.')
+      + seccion('Oportunidades', ops.map(o => item(`<b>${esc(o.nombre)}</b><small>${chipEtapa(o.etapa)} · ${money(o.valor)}</small>`, `<button type="button" class="btn sm ghost" data-act="ver" data-ent="oportunidades" data-id="${o.id}">Ver</button>`)), 'Sin oportunidades.');
+  } else if (ent === 'oportunidades') {
+    const acts = D.actividades.filter(a => a.oportunidadId === id).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    cuerpo = dl([
+      ['Cliente', `<button type="button" class="linklike" data-act="ver" data-ent="clientes" data-id="${r.clienteId}">${esc(clienteNombre(r.clienteId))}</button>`],
+      ['Servicio', esc(r.servicio || '—')], ['Valor', money(r.valor)], ['Ponderado', `${money(ponderado(r))} · ${probOf(r)} %`],
+      ['Cierre estimado', fmtDate(r.cierre)], ['Responsable', esc(usuarioNombre(r.responsableId))], ['Notas', esc(r.notas || '—')]
+    ]) + `<div class="item"><div><b>Etapa actual</b><small>Cambie la etapa para mover la oportunidad en el embudo</small></div>
+      <select data-chg="op-etapa" data-id="${id}" style="width:auto">${D.cfg.etapas.map(e => `<option value="${e.id}" ${e.id === r.etapa ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select></div>`
+      + seccion('Actividades', acts.map(a => item(`<b>${esc(a.descripcion)}</b><small>${fmtDate(a.fecha)} · ${a.hecha ? 'Hecha' : 'Pendiente'} · ${esc(usuarioNombre(a.responsableId))}</small>`, `<button type="button" class="btn sm" data-act="hecha" data-id="${a.id}">${a.hecha ? 'Reabrir' : '✓ Hecha'}</button>`)), 'Sin actividades. Programe la próxima.');
+  } else if (ent === 'ideas') {
+    const e = estadoIdea(r);
+    cuerpo = dl([['Área', esc(r.area || '—')], ['Responsable', esc(usuarioNombre(r.responsableId))], ['Problema', esc(r.problema || '—')], ['Propuesta', esc(r.descripcion || '—')],
+      ['Impacto', esc(r.impacto || '—')], ['Esfuerzo', esc(r.esfuerzo || '—')], ['Prioridad', prioridad(r).toFixed(1)], ['Fecha', fmtDate(r.fecha)]])
+      + `<div class="item"><div><b>Estado de la idea</b><small>Cada cambio queda en la trazabilidad</small></div>
+      <select data-chg="idea-estado" data-id="${id}" style="width:auto">${D.cfg.estadosIdea.map(s => `<option value="${s.id}" ${s.id === e.id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></div>`;
+  } else if (ent === 'contactos') {
+    cuerpo = dl([['Cliente', `<button type="button" class="linklike" data-act="ver" data-ent="clientes" data-id="${r.clienteId}">${esc(clienteNombre(r.clienteId))}</button>`],
+      ['Cargo', esc(r.cargo || '—')], ['Correo', esc(r.email || '—')], ['Teléfono', esc(r.telefono || '—')], ['Notas', esc(r.notas || '—')]]);
+  }
+  el.innerHTML = `<aside class="drawer" role="dialog" aria-label="${esc(nombreDe(ent, r))}">
+    <header><div><span class="eyebrow">${ENT[ent]}</span><h2>${esc(nombreDe(ent, r))}</h2></div>
+      <button type="button" class="btn ghost" data-act="cerrar-drawer" aria-label="Cerrar">✕</button></header>
+    <div class="body">${cuerpo}
+      <section class="sec"><header><h2>Trazabilidad</h2><small>${traz.length}</small></header>${trazHtml}</section></div>
+    <footer class="dfoot">
+      <button type="button" class="btn" data-act="editar" data-ent="${ent}" data-id="${id}">Editar</button>
+      ${ent === 'oportunidades' ? `<button type="button" class="btn" data-act="nuevo" data-ent="actividades" data-op="${id}">+ Actividad</button>` : ''}
+      ${ent === 'clientes' ? `<button type="button" class="btn" data-act="nuevo" data-ent="contactos" data-cli="${id}">+ Contacto</button><button type="button" class="btn" data-act="nuevo" data-ent="oportunidades" data-cli="${id}">+ Oportunidad</button>` : ''}
+      <span class="sp"></span>
+      <button type="button" class="btn danger" data-act="borrar" data-ent="${ent}" data-id="${id}">Eliminar</button>
+    </footer></aside>`;
+}
+
+/* ================= render y navegación ================= */
+function renderNav() {
+  const venc = D.actividades.filter(a => !a.hecha && a.fecha < today()).length;
+  $('#nav').innerHTML = SECCIONES.map(([k, t]) => `<a href="#" data-act="ir" data-v="${k}" ${V === k ? 'aria-current="page"' : ''}>${t}${k === 'seguimiento' && venc ? `<span class="n">${venc}</span>` : ''}</a>`).join('');
+}
+function renderTop() {
+  const sel = $('#f-owner');
+  sel.innerHTML = '<option value="all">Todo el equipo</option>' + D.usuarios.map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+  sel.value = FILTRO.owner;
+  const q = $('#f-q'); if (q.value !== FILTRO.q) q.value = FILTRO.q;
+  $('#whoami').innerHTML = ME ? `<b>${esc(ME.nombre)}</b><br>${esc(ME.cargo || ME.area || '')}` : '';
+}
+function render() {
+  renderNav(); renderTop();
+  const vistas = { tablero: vTablero, embudo: vEmbudo, seguimiento: vSeguimiento, clientes: vClientes, contactos: vContactos, desarrollo: vDesarrollo, usuarios: vUsuarios, trazabilidad: vTrazabilidad, informes: vInformes, ajustes: vAjustes };
+  $('#view').innerHTML = (vistas[V] || vTablero)();
+  renderDrawer();
+}
+function presets(d) {
+  const p = {};
+  if (d.cli) p.clienteId = d.cli;
+  if (d.op) { const o = porId(D.oportunidades, d.op); if (o) { p.oportunidadId = o.id; p.clienteId = o.clienteId; } }
+  return p;
+}
+function acciones(a, d) {
+  switch (a) {
+    case 'ir': V = d.v; ETAPA_SEL = null; DRAWER = null; $('#menu').hidden = true; return render();
+    case 'menu': $('#menu').hidden = !$('#menu').hidden; return;
+    case 'nuevo': $('#menu').hidden = true; return abrirForm(d.ent, null, presets(d));
+    case 'editar': return abrirForm(d.ent, d.id);
+    case 'ver': DRAWER = { ent: d.ent, id: d.id }; return render();
+    case 'cerrar-drawer': DRAWER = null; return render();
+    case 'cerrar-modal': return cerrarModal();
+    case 'borrar': return borrar(d.ent, d.id);
+    case 'hecha': return toggleHecha(d.id);
+    case 'etapa': ETAPA_SEL = ETAPA_SEL === d.id ? null : d.id; return render();
+    case 'etapa-quitar': ETAPA_SEL = null; return render();
+    case 'ver-usuario': LOG.user = d.id; V = 'trazabilidad'; DRAWER = null; return render();
+    case 'excel': return exportarExcel();
+    case 'copia': return copiaJSON();
+    case 'restaurar': return $('#pick-json').click();
+    case 'imprimir': return window.print();
+    case 'guardar-config': return guardarConfig();
+    case 'borrar-todo': return borrarTodo();
+    case 'logout': return pedirLogin();
+  }
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  acciones(el.dataset.act, el.dataset);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.chg) cambiosRapidos(el.dataset.chg, el);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'form-login') ingresar(e.target);
+  else if (e.target.dataset.form) enviarForm(e.target);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#modal-root').innerHTML && ME) cerrarModal();
+  else if (DRAWER) { DRAWER = null; render(); }
+});
+$('#f-owner').addEventListener('change', e => { FILTRO.owner = e.target.value; render(); });
+$('#f-q').addEventListener('input', e => { FILTRO.q = e.target.value; render(); });
+$('#pick-json').addEventListener('change', e => { const f = e.target.files[0]; if (f) restaurar(f); e.target.value = ''; });
+
+/* ================= arranque ================= */
+cargar();
+ME = porId(D.usuarios, localStorage.getItem(YO) || '') || null;
+render();
+if (!ME) pedirLogin();
+})();
+</script>
+</body>
+</html>
