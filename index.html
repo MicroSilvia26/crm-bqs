@@ -266,6 +266,9 @@ table.tbl{border-collapse:collapse;width:100%;min-width:640px}
 <div id="toast-root" aria-live="polite"></div>
 <input type="file" id="pick-json" accept="application/json,.json" hidden>
 
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script>
 (() => {
 'use strict';
@@ -383,10 +386,83 @@ function cargar() {
   try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.cfg) D = Object.assign(vacio(), x); }
   catch (e) { toast('No se pudieron leer los datos guardados.', true); }
 }
-function guardar() {
+/* ---------- nube (Firestore) ---------- */
+const FB_CONFIG = {
+  apiKey: "AIzaSyCKY9eZe67wRwCA4iCYjrYG1nnIlKy4j7U",
+  authDomain: "crm-41743.firebaseapp.com",
+  projectId: "crm-41743",
+  storageBucket: "crm-41743.firebasestorage.app",
+  messagingSenderId: "287745756659",
+  appId: "1:287745756659:web:82946a0b71f459025f9686"
+};
+const COLS = ['usuarios', 'clientes', 'contactos', 'oportunidades', 'actividades', 'ideas', 'auditoria'];
+let FS = null, FBAUTH = null;
+const ultimoEnviado = new Map(), primera = {};
+const canon = o => JSON.stringify(Object.keys(o).sort().reduce((a, k) => (a[k] = o[k], a), {}));
+const limpio = o => JSON.parse(JSON.stringify(o));
+
+function guardarLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
   catch (e) { toast('No se pudo guardar en este navegador: ' + e.message, true); return false; }
 }
+function guardar() {
+  const ok = guardarLocal();
+  enviarCambios();
+  return ok;
+}
+function enviarCambios() {
+  if (!FS) return;
+  const batch = FS.batch();
+  let n = 0;
+  const vivos = new Set();
+  for (const col of COLS) for (const r of D[col]) {
+    const k = col + '/' + r.id; vivos.add(k);
+    const j = canon(r);
+    if (ultimoEnviado.get(k) !== j) { batch.set(FS.collection(col).doc(r.id), limpio(r)); ultimoEnviado.set(k, j); n++; }
+  }
+  for (const k of [...ultimoEnviado.keys()]) {
+    if (k === 'config/main' || vivos.has(k)) continue;
+    const [col, id] = k.split('/');
+    if (COLS.includes(col)) { batch.delete(FS.collection(col).doc(id)); ultimoEnviado.delete(k); n++; }
+  }
+  const cj = canon(D.cfg);
+  if (ultimoEnviado.get('config/main') !== cj) { batch.set(FS.doc('config/main'), limpio(D.cfg)); ultimoEnviado.set('config/main', cj); n++; }
+  if (n) batch.commit().catch(e => toast('No se pudo sincronizar: ' + e.message, true));
+}
+function iniciarNube() {
+  if (typeof firebase === 'undefined' || !firebase.firestore) return;
+  try {
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
+    FS = firebase.firestore(app);
+    FS.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    FBAUTH = firebase.auth(app);
+    FBAUTH.onAuthStateChanged(u => { if (u && !FS.__escuchando) { FS.__escuchando = true; escuchar(); } });
+    FBAUTH.signInAnonymously().catch(() => {});
+  } catch (e) { console.warn('Nube no disponible:', e); }
+}
+function escuchar() {
+  for (const col of COLS) {
+    FS.collection(col).onSnapshot(snap => {
+      if (snap.metadata.fromCache && snap.empty) return;           // no reemplazar datos locales con caché vacía
+      if (!primera[col]) {
+        primera[col] = true;
+        if (snap.empty && D[col].length) { enviarCambios(); return; } // primera subida de datos locales
+      }
+      const lista = [];
+      snap.forEach(d => lista.push(d.data()));
+      D[col] = lista;
+      for (const r of lista) ultimoEnviado.set(col + '/' + r.id, canon(r));
+      guardarLocal(); render();
+    }, e => toast('Sincronización: ' + e.message, true));
+  }
+  FS.doc('config/main').onSnapshot(snap => {
+    if (!snap.exists) return;
+    const c = Object.assign(DEF(), snap.data());
+    ultimoEnviado.set('config/main', canon(c));
+    D.cfg = c; guardarLocal(); render();
+  });
+}
+
 const porId = (arr, id) => arr.find(x => x.id === id);
 const nombreDe = (ent, r) => !r ? '' : ent === 'ideas' ? r.titulo : ent === 'actividades' ? r.descripcion : (r.nombre || '');
 const usuarioNombre = id => (porId(D.usuarios, id) || {}).nombre || '—';
@@ -1112,10 +1188,11 @@ cargar();
 ME = porId(D.usuarios, localStorage.getItem(YO) || '') || null;
 render();
 if (!ME) pedirLogin();
+iniciarNube();
 /* persistencia y funcionamiento sin conexión */
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-window.addEventListener('online', estadoRed);
+window.addEventListener('online', () => { estadoRed(); if (FBAUTH && !FBAUTH.currentUser) FBAUTH.signInAnonymously().catch(() => {}); });
 window.addEventListener('offline', estadoRed);
 estadoRed();
 if (navigator.onLine) setTimeout(() => cargarXlsx().catch(() => {}), 4000);
