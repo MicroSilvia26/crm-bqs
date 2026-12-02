@@ -1,5 +1,7 @@
 # CRM BQS
 
-Aplicativo CRM de BQS S.A.S. para gerencia comercial y de desarrollo: embudo de ventas, seguimiento, clientes, contactos, ideas de desarrollo e innovación, trazabilidad de cambios, registro de usuarios, tablero e informes en Excel y PDF.
+Aplicativo CRM de BQS S.A.S. para gerencia comercial y de desarrollo: tablero, infografía imprimible, embudo de ventas, seguimiento, clientes, contactos, ideas de desarrollo e innovación, trazabilidad de cambios, registro de usuarios e informes en Excel y PDF.
 
-Abra `index.html` (o la URL de GitHub Pages). Los datos se guardan en el navegador de cada equipo; use Informes → Copia de seguridad para trasladarlos.
+- Funciona sin conexión a internet después de la primera carga (service worker).
+- Los datos se guardan en el navegador de cada equipo. Use Informes → Copia de seguridad para respaldar o trasladar la información.
+- Abra `index.html` o la URL de GitHub Pages.

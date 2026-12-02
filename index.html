@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a3440">
+<link rel="manifest" href="manifest.json">
 <title>CRM BQS · Gerencia comercial y desarrollo</title>
 <style>
 :root{
@@ -210,6 +211,21 @@ table.tbl{border-collapse:collapse;width:100%;min-width:640px}
   .nav a{white-space:nowrap;padding:7px 10px}
   .view{padding:14px 16px}.top{padding:10px 16px}
 }
+/* infografía A4 */
+.infog-a4{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;max-width:1100px}
+.ig-top{display:flex;flex-direction:column;gap:6px}
+.ig-top h1{font-size:28px;max-width:52ch}
+.ig-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ig-kpis div{border-top:4px solid var(--brand);padding-top:8px;display:flex;flex-direction:column;gap:2px}
+.ig-kpis b{font:700 30px var(--f-display)}
+.ig-kpis span{color:var(--ink-2);font-size:14px}
+.ig-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
+.ig-cols h3,.ig-take h3{font-size:13px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.ig-take ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+#estado-red{font-size:12px;font-weight:700}
+@media (max-width:760px){.ig-kpis,.ig-cols{grid-template-columns:1fr}}
+@page{size:A4 landscape;margin:12mm}
+@media print{.vhead{display:none!important}.infog-a4{border:0;box-shadow:none;max-width:none;padding:0}}
 @media print{
   .side,.top,.banner,.btn,#drawer-root,#modal-root,#toast-root{display:none!important}
   .app{display:block}.main{height:auto}.view{overflow:visible;padding:0}
@@ -222,7 +238,7 @@ table.tbl{border-collapse:collapse;width:100%;min-width:640px}
   <aside class="side">
     <div class="mark"><b>CRM BQS</b><span>Comercial · Desarrollo</span></div>
     <nav class="nav" id="nav" aria-label="Secciones"></nav>
-    <div class="side-foot"><span id="whoami"></span><button type="button" class="linklike" data-act="logout">Cambiar usuario</button></div>
+    <div class="side-foot"><span id="whoami"></span><span id="estado-red"></span><button type="button" class="linklike" data-act="logout">Cambiar usuario</button></div>
   </aside>
   <div class="main">
     <div class="top">
@@ -306,7 +322,7 @@ let V = 'tablero', ANIO = new Date().getFullYear();
 let FILTRO = { owner: 'all', q: '' }, ETAPA_SEL = null, DRAWER = null, LOG = { user: 'all', ent: 'all' };
 
 const SECCIONES = [
-  ['tablero', 'Tablero'], ['embudo', 'Embudo de ventas'], ['seguimiento', 'Seguimiento'],
+  ['tablero', 'Tablero'], ['infografia', 'Infografía'], ['embudo', 'Embudo de ventas'], ['seguimiento', 'Seguimiento'],
   ['clientes', 'Clientes'], ['contactos', 'Contactos'], ['desarrollo', 'Desarrollo e innovación'],
   ['usuarios', 'Usuarios'], ['trazabilidad', 'Trazabilidad'], ['informes', 'Informes y Excel'], ['ajustes', 'Ajustes']
 ];
@@ -588,6 +604,57 @@ function vTablero() {
     </div>`;
 }
 
+function vInfografia() {
+  const ops = D.oportunidades.filter(fOwner);
+  const abiertas = ops.filter(esAbierta);
+  const enAnio = o => fCierre(o).slice(0, 4) === String(ANIO);
+  const ganadas = ops.filter(o => o.etapa === 'ganada' && enAnio(o));
+  const vAb = sum(abiertas, o => o.valor), vPond = sum(abiertas, ponderado), vGan = sum(ganadas, o => o.valor);
+  const cierre = abiertas.filter(o => probOf(o) >= 60), vCierre = sum(cierre, o => o.valor);
+  const etapas = etapasAbiertas(), n = etapas.length;
+  const piramide = etapas.map((e, i) => {
+    const l = abiertas.filter(o => o.etapa === e.id), L1 = 40 * i / n, L2 = 40 * (i + 1) / n;
+    return `<div class="prow"><div class="plabel"><b>${esc(e.nombre)}</b><small>${l.length} · ${e.prob} %</small></div>
+      <div class="band" style="background:${e.color};clip-path:polygon(${L1}% 0,${100 - L1}% 0,${100 - L2}% 100%,${L2}% 100%)"><span>${money(sum(l, o => o.valor))}</span></div></div>`;
+  }).join('');
+  const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const porMes = meses.map((m, i) => ({ t: m, v: sum(ganadas.filter(o => fCierre(o).slice(5, 7) === pad(i + 1)), o => o.valor) }));
+  const maxM = Math.max(...porMes.map(m => m.v), 1);
+  const colMes = `<div class="cols-v">${porMes.map(m => `<div class="col-v"><span class="cv-val">${m.v ? money(m.v) : ''}</span><i style="height:${m.v / maxM * 100}%"></i><span class="cv-lbl">${m.t}</span></div>`).join('')}</div>`;
+  const top = etapas.map(e => ({ n: e.nombre, v: sum(abiertas.filter(o => o.etapa === e.id), o => o.valor) })).sort((a, b) => b.v - a.v)[0];
+  const venc = D.actividades.filter(a => fOwner(a) && !a.hecha && a.fecha < today()).length;
+  const implem = D.ideas.filter(i => fOwner(i) && i.estado === 'i4').length;
+  const head = abiertas.length
+    ? `El pipeline abierto suma ${money(vAb)} y ${pctTxt(vCierre, vAb)} de ese valor ya está en propuesta o negociación`
+    : 'Aún no hay oportunidades abiertas: el embudo se construye desde Embudo de ventas';
+  const conc = [
+    vAb && top && top.v ? `La etapa <b>${esc(top.n)}</b> concentra ${pctTxt(top.v, vAb)} del valor abierto: es el punto a vigilar.` : 'Sin valor abierto por etapa todavía.',
+    vAb ? `El valor ponderado es ${pctTxt(vPond, vAb)} del pipeline abierto: la proyección realista de cierre es ${money(vPond)}.` : 'Sin pipeline abierto para ponderar.',
+    venc ? `Hay <b>${venc}</b> actividades vencidas que pueden frenar el avance.` : `Sin actividades vencidas; ${implem} ${implem === 1 ? 'idea implementada' : 'ideas implementadas'} en desarrollo.`
+  ];
+  return `<div class="vhead"><div><h1>Infografía comercial</h1><p>Vista lista para imprimir o guardar como PDF, sin conexión a internet.</p></div>
+      <button type="button" class="btn primary" data-act="imprimir">Imprimir / guardar PDF</button></div>
+    <section class="infog-a4">
+      <header class="ig-top"><span class="eyebrow">BQS S.A.S. · Comercial y desarrollo · ${ANIO}</span><h1>${esc(head)}</h1></header>
+      <div class="ig-kpis">
+        <div><b>${money(vAb)}</b><span>Pipeline abierto · ${abiertas.length} oportunidades</span></div>
+        <div><b>${money(vPond)}</b><span>Valor ponderado (proyección)</span></div>
+        <div><b>${money(vGan)}</b><span>Ganado ${ANIO} · ${ganadas.length} cierres</span></div>
+      </div>
+      <div class="ig-cols">
+        <section><h3>Embudo por etapa</h3><div class="pyr">${piramide}</div></section>
+        <section><h3>Ganado por mes · ${ANIO}</h3>${colMes}</section>
+      </div>
+      <div class="ig-take"><h3>Conclusiones</h3><ol>${conc.map(x => `<li>${x}</li>`).join('')}</ol></div>
+      <footer class="fuente">Fuente: CRM BQS, corte ${fmtDate(today())}. Valor ponderado = valor × probabilidad de la etapa. Cifras en pesos colombianos.</footer>
+    </section>`;
+}
+function estadoRed() {
+  const el = $('#estado-red'); if (!el) return;
+  const on = navigator.onLine;
+  el.textContent = on ? '● En línea' : '● Sin conexión: datos guardados aquí';
+  el.style.color = on ? 'var(--accent)' : '#F5C26B';
+}
 function vEmbudo() {
   const abiertas = etapasAbiertas();
   const n = abiertas.length;
@@ -704,7 +771,7 @@ function vInformes() {
       <section class="panel"><header><h2>Excel completo</h2></header><p class="note">Hojas: resumen por etapa, oportunidades, clientes, contactos, actividades, ideas, usuarios y trazabilidad.</p>
         <div><button type="button" class="btn primary" data-act="excel">Descargar Excel</button></div></section>
       <section class="panel"><header><h2>Informe en PDF</h2></header><p class="note">Imprime la vista actual. Elija “Guardar como PDF” en el diálogo de impresión.</p>
-        <div><button type="button" class="btn" data-act="imprimir">Imprimir / PDF</button></div></section>
+        <div class="filtros"><button type="button" class="btn" data-act="ir" data-v="infografia">Abrir infografía</button><button type="button" class="btn" data-act="imprimir">Imprimir / PDF</button></div></section>
       <section class="panel"><header><h2>Copia de seguridad</h2></header><p class="note">Archivo .json con todos los datos. Para restaurar, elija un archivo guardado.</p>
         <div class="filtros"><button type="button" class="btn" data-act="copia">Descargar copia</button><button type="button" class="btn" data-act="restaurar">Restaurar copia</button></div></section>
     </div>
@@ -941,7 +1008,7 @@ function renderTop() {
 }
 function render() {
   renderNav(); renderTop();
-  const vistas = { tablero: vTablero, embudo: vEmbudo, seguimiento: vSeguimiento, clientes: vClientes, contactos: vContactos, desarrollo: vDesarrollo, usuarios: vUsuarios, trazabilidad: vTrazabilidad, informes: vInformes, ajustes: vAjustes };
+  const vistas = { tablero: vTablero, infografia: vInfografia,embudo: vEmbudo, seguimiento: vSeguimiento, clientes: vClientes, contactos: vContactos, desarrollo: vDesarrollo, usuarios: vUsuarios, trazabilidad: vTrazabilidad, informes: vInformes, ajustes: vAjustes };
   $('#view').innerHTML = (vistas[V] || vTablero)();
   renderDrawer();
 }
@@ -1005,6 +1072,13 @@ cargar();
 ME = porId(D.usuarios, localStorage.getItem(YO) || '') || null;
 render();
 if (!ME) pedirLogin();
+/* persistencia y funcionamiento sin conexión */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+window.addEventListener('online', estadoRed);
+window.addEventListener('offline', estadoRed);
+estadoRed();
+if (navigator.onLine) setTimeout(() => cargarXlsx().catch(() => {}), 4000);
 })();
 </script>
 </body>

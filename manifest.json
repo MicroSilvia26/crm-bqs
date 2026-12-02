@@ -1,0 +1,10 @@
+{
+  "name": "CRM BQS",
+  "short_name": "CRM BQS",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F7F6",
+  "theme_color": "#0a3440"
+}
