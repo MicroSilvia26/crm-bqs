@@ -205,22 +205,16 @@ table.tbl{border-collapse:collapse;width:100%;min-width:640px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:60;max-width:min(520px,92vw)}
 .toast.bad{background:var(--bad);color:#fff}
 
+.menu-btn{display:none;font-size:20px;line-height:1;padding:6px 12px}
+.scrim{display:none}
 @media (max-width:860px){
-  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .side{flex-direction:row;align-items:center;padding:8px 12px;gap:10px;overflow-x:auto;min-height:48px}
-  .mark span,.side-foot{display:none}
-  .side{padding:6px 10px;min-height:0;align-items:center}
-  .mark{padding:0;flex:0 0 auto}
-  .mark b{display:none}
-  .logo-card{width:84px;margin:0;padding:3px 5px}
-  .top{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;padding:10px 12px;align-items:center}
-  .top select{width:100%;max-width:none;min-width:0}
-  .top .grow{min-width:0;flex:none;width:100%}
-  .top .menu-wrap{grid-column:auto}
-  .banner{padding:6px 12px;font-size:12px;line-height:1.35}
-  .nav{flex-direction:row;overflow-x:auto;min-width:0;flex:1}
-  .nav a{white-space:nowrap;padding:7px 10px}
-  .view{padding:14px 16px}.top{padding:10px 16px}
+  .app{grid-template-columns:1fr;grid-template-rows:none}
+  .side{position:fixed;left:0;top:0;bottom:0;width:250px;max-width:84vw;z-index:55;transform:translateX(-104%);transition:transform .2s ease;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .side.open ~ .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:54}
+  .menu-btn{display:inline-flex}
+  .top{padding:10px 12px}
+  .view{padding:14px 12px}
 }
 /* infografía A4 */
 .infog-a4{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;max-width:1100px}
@@ -251,8 +245,10 @@ table.tbl{border-collapse:collapse;width:100%;min-width:640px}
     <nav class="nav" id="nav" aria-label="Secciones"></nav>
     <div class="side-foot"><span id="whoami"></span><span id="estado-red"></span><button type="button" class="linklike" data-act="logout">Cambiar usuario</button></div>
   </aside>
+  <div class="scrim" data-act="side"></div>
   <div class="main">
     <div class="top">
+      <button type="button" class="btn menu-btn" data-act="side" aria-label="Abrir menú">☰</button>
       <select id="f-owner" aria-label="Responsable"></select>
       <input class="grow" type="search" id="f-q" placeholder="Buscar cliente, contacto, oportunidad, idea…" aria-label="Buscar">
       <div class="menu-wrap">
@@ -1145,7 +1141,8 @@ function presets(d) {
 }
 function acciones(a, d) {
   switch (a) {
-    case 'ir': V = d.v; ETAPA_SEL = null; DRAWER = null; $('#menu').hidden = true; return render();
+    case 'side': document.querySelector('.side').classList.toggle('open'); return;
+    case 'ir': document.querySelector('.side').classList.remove('open'); V = d.v; ETAPA_SEL = null; DRAWER = null; $('#menu').hidden = true; return render();
     case 'menu': $('#menu').hidden = !$('#menu').hidden; return;
     case 'nuevo': $('#menu').hidden = true; return abrirForm(d.ent, null, presets(d));
     case 'editar': return abrirForm(d.ent, d.id);
